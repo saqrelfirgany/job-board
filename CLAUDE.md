@@ -18,25 +18,28 @@ Laravel 13 on PHP 8.3, SQLite (file at `database/database.sqlite`), Vite + Tailw
 
 ## Architecture
 
-The application currently consists of four routes wired up in `routes/web.php`:
+Routes are wired up in `routes/web.php`:
 
 - `/`, `/about`, `/contact` → `IndexController` (returns Blade views; `about`/`contact` pass a `$pageTitle`).
 - `/job` (singular, not `/jobs`) → `JobController@index` (renders `job/index` with a list of jobs and a hardcoded `name`).
+- `/blog`, `/blog/{id}`, `/blog/create` → `PostController` (`index` / `show` / `create`). **Route-order gotcha**: `/blog/{id}` is registered *before* `/blog/create`, so `/blog/create` matches the show route with `id="create"` and 500s on `$post->title` (verified). Swap the registration order (or rename `create`) if you need it reachable. Note `php artisan route:list` sorts alphabetically and hides the issue — Laravel matches in registration order.
 
-### Job data is not in the database
+### Two coexisting data patterns — don't mix them up
 
-`app/Models/Job.php` is **not an Eloquent model**. It's a plain PHP class with a static `all()` method that returns a hardcoded array of job listings. This is the project's current data source — there is no `jobs` table for application data.
+The project uses two different storage approaches side by side. Confirm which model you're touching before applying Eloquent reflexes.
 
-Do not assume Eloquent semantics on `Job`. If you need to add fields/filters, edit the array; if the task calls for persistence, you'll need to add a migration, model, and factory from scratch.
+- **`app/Models/Job.php` is NOT an Eloquent model.** Plain PHP class with a static `all()` method returning a hardcoded array of listings — no `jobs` table for application data. If you need fields/filters, edit the array; for persistence, you'll need to scaffold a migration, model, and factory from scratch.
+- **`app/Models/Post.php` IS an Eloquent model**, backed by the **`post` table** (singular — `$table = 'post'` overrides Laravel's default of `posts`). Schema: `id`, `author`, `title`, `body`, `published` (bool, default false), timestamps. **Known bug to be aware of**: `resources/views/post/index.blade.php` and `post/show.blade.php` render `{{ $post->content }}`, but the column is `body` — the text never displays. Fix the view (or rename the column) when you next touch these pages.
 
 The `0001_01_01_000002_create_jobs_table.php` migration creates Laravel's **queue** tables (`jobs`, `job_batches`, `failed_jobs`) — those back `QUEUE_CONNECTION=database`, not the job-listing feature. Don't rename or repurpose this migration.
 
 ### Views and the layout component
 
-Pages use the Blade component `<x-layout>` defined at `resources/views/components/layout.blade.php`. It accepts an optional `:title` prop and renders a Tailwind navbar + main slot. Two things to know:
+Pages use the Blade component `<x-layout>` defined at `resources/views/components/layout.blade.php`. It accepts an optional `:title` prop and renders a Tailwind navbar + main slot. The navbar uses a second component `<x-nav-link>` (`resources/views/components/nav-link.blade.php`) with an `activePage` boolean prop to style the current route — passed as e.g. `:active-page="request()->is('about')"`. Three things to know:
 
-1. The layout currently loads Tailwind via a CDN `<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4">` **in addition to** the Vite-built Tailwind pipeline (`resources/css/app.css` → `@import 'tailwindcss'` → `vite.config.js` `@tailwindcss/vite` plugin). The layout does not currently call `@vite(['resources/css/app.css','resources/js/app.js'])`, so the Vite-built CSS isn't actually being used by pages — the CDN script is what styles the app. If you change Tailwind configuration or add custom utilities in `resources/css/app.css`, they won't appear in the browser until you switch the layout from the CDN to `@vite(...)`.
-2. `job/index.blade.php` does **not** extend the layout — it's a bare `<div>` fragment. Pages under `resources/views/job/` need to be wrapped in `<x-layout>` if you want the navbar/styling.
+1. **`pageTitle` (controller side) vs `title` (layout side).** Controllers pass `pageTitle` as merge-data (third arg to `view()`), but `<x-layout>` reads `$title` from its props. Views bridge this with `<x-layout :title="$pageTitle">` — see `about.blade.php`, `contact.blade.php`, `post/index.blade.php`, `post/show.blade.php`. A view that just writes `<x-layout>` with no title attribute silently drops the header (intentional on the home page `index.blade.php`, easy to forget elsewhere).
+2. The layout currently loads Tailwind via a CDN `<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4">` **in addition to** the Vite-built Tailwind pipeline (`resources/css/app.css` → `@import 'tailwindcss'` → `vite.config.js` `@tailwindcss/vite` plugin). The layout does not currently call `@vite(['resources/css/app.css','resources/js/app.js'])`, so the Vite-built CSS isn't actually being used by pages — the CDN script is what styles the app. If you change Tailwind configuration or add custom utilities in `resources/css/app.css`, they won't appear in the browser until you switch the layout from the CDN to `@vite(...)`.
+3. `job/index.blade.php` does **not** extend the layout — it's a bare `<div>` fragment. Pages under `resources/views/job/` need to be wrapped in `<x-layout>` if you want the navbar/styling. (The `post/`, `about`, `contact`, and `index` views all do use the layout.)
 
 ### Misc
 
