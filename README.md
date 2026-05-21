@@ -1,58 +1,168 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+# 💼 Job Board
+
+### A Laravel 13 study project — built piece by piece while learning the framework
+
+<p>
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/PHP-8.3-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.3">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind v4">
+  <img src="https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Vite-latest-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
+  <img src="https://img.shields.io/badge/Status-Learning-2EA44F?style=for-the-badge" alt="Status: Learning">
 </p>
 
-## About Laravel
+</div>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+> 🎯 **What this is:** a small Laravel application I'm building to practice the framework end-to-end — routing, controllers, Blade templating, components, Eloquent ORM, and migrations. Each piece is intentionally simple; the surface grows as I work through Laravel concepts.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 📦 Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Layer           | Technology                                      |
+| --------------- | ----------------------------------------------- |
+| 🐘 **Backend**   | Laravel 13 · PHP 8.3                           |
+| 🗃️ **Database**  | SQLite (`database/database.sqlite`)            |
+| 🎨 **Templating**| Blade with anonymous components                |
+| 💨 **Styling**   | Tailwind CSS v4                                |
+| ⚡ **Build**     | Vite                                           |
+| 🧰 **Tooling**   | Laravel Pint · PHPUnit · Laravel Pail          |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## ✨ What's Included
 
-## Agentic Development
+### 📄 Static pages
+Built on a shared `<x-layout>` Blade component and a route-aware `<x-nav-link>` in the navbar.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Route      | Controller                  |
+| ---------- | --------------------------- |
+| `/`        | `IndexController@index`     |
+| `/about`   | `IndexController@about`     |
+| `/contact` | `IndexController@contact`   |
 
-```bash
-composer require laravel/boost --dev
+### 💼 Job listings — *array-backed*
+A first pass at MVC **without** a database. The list comes from a plain PHP class (`app/Models/Job.php`) with a `static all()` method that returns a hardcoded array.
 
-php artisan boost:install
+| Route   | Controller            |
+| ------- | --------------------- |
+| `/job`  | `JobController@index` |
+
+### 📝 Blog — *Eloquent + migrations*
+The same flow, but now backed by a real `post` table. Demonstrates migrations, an Eloquent model with `$fillable`, and basic CRUD-style controller actions.
+
+| Route          | Controller                |
+| -------------- | ------------------------- |
+| `/blog`        | `PostController@index`    |
+| `/blog/{id}`   | `PostController@show`     |
+| `/blog/create` | `PostController@create`   |
+
+---
+
+## 🎓 Concepts Practised
+
+- 🛣️ &nbsp;Routing with `Route::get(...)` in `routes/web.php`
+- 🎯 &nbsp;Controllers and the MVC layering (`app/Http/Controllers/`)
+- 🧩 &nbsp;Blade syntax — `@foreach`, `@if`, `{{ ... }}`, layout `$slot`
+- 🧱 &nbsp;Anonymous Blade components with props — `<x-layout :title="$pageTitle">`, `<x-nav-link :active-page="...">`
+- 🔀 &nbsp;Two data sources side by side: a plain PHP class **and** an Eloquent model
+- 🗄️ &nbsp;Eloquent basics — `Post::all()`, `Post::find($id)`, `Post::create([...])`
+- 🛠️ &nbsp;Migrations — creating tables, altering schema with `->after('id')`
+- 🎨 &nbsp;Tailwind CSS v4 utility-first styling
+- ⚡ &nbsp;One-command dev environment via `composer dev`
+
+---
+
+## 📁 Project Layout
+
+```text
+app/
+├── Http/Controllers/
+│   ├── IndexController.php   # static pages
+│   ├── JobController.php     # static-array data
+│   └── PostController.php    # Eloquent / DB
+└── Models/
+    ├── Job.php               # plain PHP class, no DB
+    └── Post.php              # Eloquent model
+
+resources/views/
+├── components/
+│   ├── layout.blade.php      # navbar + main slot
+│   └── nav-link.blade.php    # active-aware nav link
+├── index.blade.php
+├── about.blade.php
+├── contact.blade.php
+├── job/index.blade.php
+└── post/
+    ├── index.blade.php
+    └── show.blade.php
+
+database/migrations/
+├── 2026_05_18_230704_create_post_table.php
+└── 2026_05_19_173729_alter_post_add_author_column.php
+
+routes/web.php
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 🚀 Getting Started
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# 1️⃣  First-time setup — install deps, copy .env, migrate, build assets
+composer setup
 
-## Code of Conduct
+# 2️⃣  Run everything (artisan serve, queue, log viewer, Vite) in one shot
+composer dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+🌐 &nbsp;Then open <http://localhost:8000>.
 
-## Security Vulnerabilities
+### ⚡ Useful Commands
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Task                                | Command                                  |
+| ----------------------------------- | ---------------------------------------- |
+| ▶️ &nbsp;Start dev environment       | `composer dev`                           |
+| 🧪 &nbsp;Run tests (PHPUnit)          | `composer test`                          |
+| 🔬 &nbsp;Run a single test class      | `php artisan test --filter=ExampleTest`  |
+| 📐 &nbsp;Apply migrations             | `php artisan migrate`                    |
+| 🔄 &nbsp;Reset DB + re-migrate        | `php artisan migrate:fresh --seed`       |
+| 🧹 &nbsp;Format code (Laravel Pint)   | `./vendor/bin/pint`                      |
+| 📦 &nbsp;Production asset build       | `npm run build`                          |
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🗺️ Roadmap
+
+> Next on my study list — checked off as each lands. ✨
+
+- [ ] 📝 &nbsp;Blog post create / edit form with proper validation
+- [ ] 🔐 &nbsp;Authentication and authorisation
+- [ ] 💾 &nbsp;Move `Job` listings from a static array into the database
+- [ ] 🌱 &nbsp;Database seeders + model factories
+- [ ] 🧪 &nbsp;Feature tests for every route
+- [ ] 📨 &nbsp;Make `/contact` an actual form that sends mail
+
+---
+
+## 📌 Notes
+
+- 💡 &nbsp;The database is SQLite, kept at `database/database.sqlite`. Migrations create the schema for you.
+- 🤖 &nbsp;Architectural notes and gotchas for future contributors live in [`CLAUDE.md`](./CLAUDE.md).
+- 📚 &nbsp;This is a study project — features land as I work through Laravel material, so the surface stays small on purpose.
+
+---
+
+<div align="center">
+
+### 📄 License
+
+Released under the [**MIT License**](https://opensource.org/licenses/MIT).
+
+<sub>Crafted with ☕ &nbsp;&middot;&nbsp; learning Laravel one feature at a time 🚀</sub>
+
+</div>
