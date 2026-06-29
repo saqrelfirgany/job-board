@@ -11,12 +11,22 @@ Route::get('/about', [IndexController::class, 'about']);
 
 Route::get('/contact', [IndexController::class, 'contact']);
 
-
 Route::get('/job', [JobController::class, 'index']);
 
 Route::get('/blog', [PostController::class, 'index']);
 
 Route::get('/blog/create', [PostController::class, 'create']);
 
+Route::get('/blog/delete', [PostController::class, 'delete']);
+
 Route::get('/blog/{id}', [PostController::class, 'show']);
 
+Route::get('/comments', [App\Http\Controllers\CommentController::class, 'index']);
+
+Route::get('/comments/create', [App\Http\Controllers\CommentController::class, 'create']);
+
+Route::get('/tags', [App\Http\Controllers\TagController::class, 'index']);
+
+Route::get('/tags/create', [App\Http\Controllers\TagController::class, 'create']);
+
+Route::get('/tags/test-many-to-many', [App\Http\Controllers\TagController::class, 'testManytoMany']);

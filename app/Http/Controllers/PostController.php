@@ -7,29 +7,37 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
-    function index()
+    public function index()
     {
         // Eloquent ORM to get all posts
-        $posts = Post::all();
+        $posts = Post::cursorPaginate(5);
         return view('post.index', ['posts' => $posts], ['pageTitle' => 'Blog']);
     }
 
-    function show($id)
+    public function show($id)
     {
         $post = Post::findOrFail($id);
         return view('post.show', ['post' => $post], ['pageTitle' => $post->title]);
     }
 
-    function create()
+    public function create()
     {
-        Post::create([
-            'author' => 'John Doe',
-            'title' => 'My First Post',
-            'body' => 'This is the content of my first post.',
-            'published' => true,
-        ]);
+        // Post::create([
+        //     'author' => 'Saqr ElFirgany ' . rand(1, 100),
+        //     'title' => 'My First Post ' . rand(1, 100),
+        //     'body' => 'This is my first post.',
+        //     'published' => true,
+        // ]);
+
+        Post::factory(100)->create();
 
         return redirect('/blog');
     }
 
+    public function delete()
+    {
+        Post::latest()->first()?->delete();
+
+        return redirect('/blog');
+    }
 }
