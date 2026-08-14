@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
+    /**
+     * Display a listing of the resource.
+     */
     public function index()
     {
         // Eloquent ORM to get all posts
@@ -14,30 +17,52 @@ class PostController extends Controller
         return view('post.index', ['posts' => $posts], ['pageTitle' => 'Blog']);
     }
 
-    public function show($id)
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('post.create', ['pageTitle' => 'Create Post']);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        // TODO: This will be implemented in the future. in the forms section
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
     {
         $post = Post::findOrFail($id);
         return view('post.show', ['post' => $post], ['pageTitle' => $post->title]);
     }
 
-    public function create()
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
     {
-        // Post::create([
-        //     'author' => 'Saqr ElFirgany ' . rand(1, 100),
-        //     'title' => 'My First Post ' . rand(1, 100),
-        //     'body' => 'This is my first post.',
-        //     'published' => true,
-        // ]);
-
-        Post::factory(100)->create();
-
-        return redirect('/blog');
+        return view('post.edit', ['pageTitle' => 'Edit Post']);
     }
 
-    public function delete()
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
     {
-        Post::latest()->first()?->delete();
+        // TODO: This will be implemented in the future. in the forms section
+    }
 
-        return redirect('/blog');
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        // TODO: This will be implemented in the future. in the forms section
     }
 }
