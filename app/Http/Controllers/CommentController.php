@@ -13,7 +13,7 @@ class CommentController extends Controller
     public function index()
     {
         // Eloquent ORM to get all comments
-        $comments = Comment::all();
+        $comments = Comment::paginate(10);
         return view('comment.index', ['comments' => $comments], ['pageTitle' => 'Comments']);
     }
 

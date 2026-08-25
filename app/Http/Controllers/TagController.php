@@ -13,7 +13,7 @@ class TagController extends Controller
     public function index()
     {
         // Eloquent ORM to get all tags
-        $tags = Tag::all();
+        $tags = Tag::paginate(10);
         return view('tag.index', ['tags' => $tags], ['pageTitle' => 'Tags']);
     }
 
